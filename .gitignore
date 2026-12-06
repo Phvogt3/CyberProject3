@@ -1,5 +1,6 @@
+.idea/
 .venv/
-pretrained_models/
 __pycache__/
+pretrained_models/
+enrollments/
 *.aiff
-_to_delete/

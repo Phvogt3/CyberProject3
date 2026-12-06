@@ -1,7 +1,9 @@
 torch==2.8.0
 torchaudio==2.8.0
 speechbrain==1.0.3
+huggingface_hub>=0.33.5,<1.0
+gradio==5.49.1
+openai-whisper==20250625
 soundfile
 numpy
 requests
-huggingface_hub<0.26
