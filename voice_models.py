@@ -64,14 +64,29 @@ def ecapa_embedding(model, wav):
 def cosine(a, b):
     return F.cosine_similarity(a, b, dim=0).item()
 
+def trim_silence(wav, frame=400, thresh_db=-40):
+    if wav.shape[0] < frame:
+        return wav
+    frames = wav[: wav.shape[0] // frame * frame].reshape(-1, frame)
+    energy = frames.pow(2).mean(dim=1).clamp_min(1e-10)
+    db = 10 * torch.log10(energy / energy.max())
+    voiced = (db > thresh_db).nonzero()
+    if len(voiced) == 0:
+        return wav
+    start = voiced[0].item() * frame
+    end = (voiced[-1].item() + 1) * frame
+    return wav[start:end]
+
 
 def aasist_bona_fide_prob(model, wav):
+    wav = trim_silence(wav)
     if wav.shape[0] < AASIST_SAMPLES:
         wav = wav.repeat(AASIST_SAMPLES // wav.shape[0] + 1)
-    x = wav[:AASIST_SAMPLES].unsqueeze(0)
+    starts = range(0, wav.shape[0] - AASIST_SAMPLES + 1, 16000)
+    batch = torch.stack([wav[s:s + AASIST_SAMPLES] for s in starts])
     with torch.no_grad():
-        _, out = model(x)
-    return torch.softmax(out, dim=1)[0, 1].item()
+        _, out = model(batch)
+    return torch.softmax(out, dim=1)[:, 1].mean().item()
 
 
 def transcribe(model, wav):
