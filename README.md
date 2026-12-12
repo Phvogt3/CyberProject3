@@ -62,5 +62,7 @@ Toolkits: SpeechBrain (Ravanelli et al., 2021, arXiv:2106.04624) and Gradio (gra
 | Nov 22 | Claude | Model selection, environment setup, inference test scripts, fixing dependency errors |
 | Dec 1 | Claude | Spec documents (specs/), Gradio app structure, folder cleanup |
 | Dec 1 | Claude | UI theme and layout changes |
+| Dec 6 | Claude | Prototype submission document, AASIST input testing |
+| Dec 11 to 12 | Claude | Presentation review, slide text, and slide formatting |
 
 All code was run and checked by the team. Thresholds and test results come from our own runs.

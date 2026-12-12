@@ -110,12 +110,13 @@ def login(name, phrase, recording):
         decision = banner("Accepted", "#154734")
 
     details = (
-        "| Check | Score | Needed | |\n"
+        "| Check | Score | Min | Result |\n"
         "|---|---|---|---|\n"
-        f"| Voice match (ECAPA-TDNN) | {similarity:.3f} | {VERIFY_THRESHOLD} | {'Pass' if verified else 'Fail'} |\n"
-        f"| Real voice (AASIST) | {p_real:.3f} | {SPOOF_THRESHOLD} | {'Pass' if real else 'Fail'} |\n"
-        f"| Phrase match (Whisper) | {match:.2f} | {PHRASE_THRESHOLD} | {'Pass' if live else 'Fail'} |\n\n"
-        f"Asked for: {phrase}  \nHeard: {heard or '(nothing)'}"
+        f"| Voice match | {similarity:.3f} | {VERIFY_THRESHOLD} | {'Pass' if verified else 'Fail'} |\n"
+        f"| Real voice | {p_real:.3f} | {SPOOF_THRESHOLD} | {'Pass' if real else 'Fail'} |\n"
+        f"| Phrase match | {match:.2f} | {PHRASE_THRESHOLD} | {'Pass' if live else 'Fail'} |\n\n"
+        f"Asked for: {phrase}  \nHeard: {heard or '(nothing)'}  \n"
+        "Models: ECAPA-TDNN (voice match), AASIST (real voice), Whisper (phrase match)"
     )
     new_phrase, new_box = new_challenge()
     return decision, details, new_phrase, new_box, None
@@ -146,7 +147,7 @@ theme = gr.themes.Soft(
     color_accent="#154734",
 )
 
-CSS = ".gradio-container {max-width: 960px !important; margin: auto;}"
+CSS = ".gradio-container {max-width: 1100px !important; margin: auto;}"
 
 with gr.Blocks(title="Voice Authentication", theme=theme, css=CSS) as demo:
     gr.Markdown("# Deepfake Resistant Voice Authentication\nDSC 4354 Project 3 | Phillip Vogt, Bryan Stuhr, Mason Pluard")
@@ -154,14 +155,14 @@ with gr.Blocks(title="Voice Authentication", theme=theme, css=CSS) as demo:
     with gr.Tab("Log in"):
         phrase_state = gr.State("")
         with gr.Row():
-            with gr.Column(scale=3):
+            with gr.Column(scale=1):
                 user_in = gr.Dropdown(choices=enrolled_users(), label="Who are you?")
                 phrase_display = gr.HTML()
                 login_rec = gr.Audio(sources=["microphone"], type="filepath", format="wav", label="Your recording")
                 with gr.Row():
                     login_btn = gr.Button("Log in", variant="primary", scale=3)
                     challenge_btn = gr.Button("New phrase", scale=1)
-            with gr.Column(scale=2):
+            with gr.Column(scale=1):
                 decision_out = gr.HTML()
                 details_out = gr.Markdown("Results will show here after you log in.")
 
