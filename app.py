@@ -149,7 +149,25 @@ theme = gr.themes.Soft(
 
 CSS = ".gradio-container {max-width: 1100px !important; margin: auto;}"
 
-with gr.Blocks(title="Voice Authentication", theme=theme, css=CSS) as demo:
+RAW_MIC_JS = """
+<script>
+(() => {
+  const md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia) return;
+  const orig = md.getUserMedia.bind(md);
+  md.getUserMedia = (c = {}) => {
+    if (c.audio) {
+      const a = typeof c.audio === "object" ? c.audio : {};
+      c = { ...c, audio: { ...a, echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
+      console.log("[raw-mic] processing disabled", c.audio);
+    }
+    return orig(c);
+  };
+})();
+</script>
+"""
+
+with gr.Blocks(title="Voice Authentication", theme=theme, css=CSS, head=RAW_MIC_JS) as demo:
     gr.Markdown("# Deepfake Resistant Voice Authentication\nDSC 4354 Project 3 | Phillip Vogt, Bryan Stuhr, Mason Pluard")
 
     with gr.Tab("Log in"):
